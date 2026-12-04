@@ -1,9 +1,9 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Group {
     private final String number;
-    private final List<Student> students = new ArrayList<>();
+    private final Set<Student> students = new HashSet<>();
 
     public Group(String number) {
         this.number = number;
@@ -15,6 +15,10 @@ public class Group {
 
     public boolean hasStudent(Student student) {
         return students.contains(student);
+    }
+
+    public int getSize() {
+        return students.size();
     }
 
     @Override
