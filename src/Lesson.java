@@ -1,6 +1,6 @@
-public record Lesson(TimeSlot slot, Subject subject, Teacher teacher, Group group, String room) {
+public record Lesson(TimeSlot slot, Subject subject, Teacher teacher, Group group, Room room) {
     @Override
     public String toString() {
-        return slot + " | " + subject + " | " + teacher + " | гр. " + group + " | ауд. " + room;
+        return slot + " | " + subject + " | " + teacher + " | гр. " + group + " | ауд. " + room.number();
     }
 }
