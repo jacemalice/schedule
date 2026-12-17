@@ -1,7 +1,9 @@
 import java.time.DayOfWeek;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 public class ScheduleGenerator {
     private final Schedule schedule;
@@ -15,11 +17,21 @@ public class ScheduleGenerator {
     }
 
     public List<Load> generate(List<Load> loads) {
-        List<Load> unplaced = new ArrayList<>();
         List<Load> sorted = loads.stream()
                 .sorted(Comparator.comparingInt((Load load) -> load.group().getSize()).reversed())
                 .toList();
-        for (Load load : sorted) {
+        return place(sorted);
+    }
+
+    public List<Load> generate(List<Load> loads, long seed) {
+        List<Load> shuffled = new ArrayList<>(loads);
+        Collections.shuffle(shuffled, new Random(seed));
+        return place(shuffled);
+    }
+
+    private List<Load> place(List<Load> ordered) {
+        List<Load> unplaced = new ArrayList<>();
+        for (Load load : ordered) {
             for (int i = 0; i < load.pairs(); i++) {
                 List<Lesson> options = options(load.subject(), load.teacher(), load.group());
                 if (options.isEmpty()) {
@@ -37,13 +49,14 @@ public class ScheduleGenerator {
         while (changed) {
             changed = false;
             for (Lesson lesson : schedule.getLessons()) {
-                int bestScore = schedule.totalWindows();
+                int bestScore = ScheduleQuality.windowsPenalty(schedule);
                 Lesson best = lesson;
                 schedule.removeLesson(lesson);
                 for (Lesson option : options(lesson.subject(), lesson.teacher(), lesson.group())) {
                     schedule.addLesson(option);
-                    if (schedule.totalWindows() < bestScore) {
-                        bestScore = schedule.totalWindows();
+                    int score = ScheduleQuality.windowsPenalty(schedule);
+                    if (score < bestScore) {
+                        bestScore = score;
                         best = option;
                         changed = true;
                     }
