@@ -101,4 +101,21 @@ public class Schedule {
                 .mapToInt(this::windows)
                 .sum();
     }
+
+    public int teacherWindows() {
+        return lessons.stream()
+                .collect(Collectors.groupingBy(Lesson::teacher))
+                .values().stream()
+                .mapToInt(this::gaps)
+                .sum();
+    }
+
+    private int gaps(List<Lesson> list) {
+        return list.stream()
+                .collect(Collectors.groupingBy(lesson -> lesson.slot().day(),
+                        Collectors.mapping(lesson -> lesson.slot().pair(), Collectors.toList())))
+                .values().stream()
+                .mapToInt(pairs -> Collections.max(pairs) - Collections.min(pairs) + 1 - pairs.size())
+                .sum();
+    }
 }
